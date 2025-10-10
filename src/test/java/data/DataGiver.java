@@ -1,0 +1,19 @@
+package data;
+
+import models.Credential;
+
+import java.util.Map;
+
+public class DataGiver {
+    public static Map<String, Credential> getCredentialMap() {
+        return JsonReader.getCredentialMap().getMapCredentials();
+    }
+
+    public static Credential getLockedCredentials() {
+        return getCredentialMap().get("locked");
+    }
+
+    public static Credential getInvalidCredentials() {
+        return getCredentialMap().get("invalid");
+    }
+}

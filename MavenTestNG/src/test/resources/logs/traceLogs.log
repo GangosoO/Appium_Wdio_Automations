@@ -1,0 +1,23 @@
+15:57:32.303 INFO  AUTOMATION - Suite iniciada: Default Suite
+15:57:32.305 DEBUG AUTOMATION - Borrando las carpetas de evidencias
+15:57:32.338 DEBUG AUTOMATION - Inicializando el driver local
+15:57:38.501 DEBUG AUTOMATION - Asignando el Driver a driver provider
+15:57:38.635 INFO  AUTOMATION - Esperando que la pagina LoginPage cargue
+15:57:39.434 INFO  AUTOMATION - LoginPage ha cargado satisfactoriamente
+15:57:39.434 INFO  AUTOMATION - Escribiendo el username
+15:57:39.982 INFO  AUTOMATION - Escribiendo el password
+15:57:41.070 INFO  AUTOMATION - Escribiendo Click en el Boton
+15:57:41.656 INFO  AUTOMATION - Esperando que la pagina ShoppingPage cargue
+15:57:42.830 INFO  AUTOMATION - ShoppingPage ha cargado satisfactoriamente
+15:57:42.832 INFO  AUTOMATION - Abrieldo el Burger menu
+15:57:42.911 INFO  AUTOMATION - Esperando que la pagina BurgerMenu cargue
+15:57:44.494 INFO  AUTOMATION - BurgerMenu ha cargado satisfactoriamente
+15:57:44.562 INFO  AUTOMATION - Comenzando el test: logoutTest
+15:57:44.586 INFO  AUTOMATION - Haciendo click en X del bueger menu
+15:57:44.705 INFO  AUTOMATION - Esperando que la pagina LoginPage cargue
+15:57:46.344 INFO  AUTOMATION - LoginPage ha cargado satisfactoriamente
+15:57:46.344 INFO  AUTOMATION - Verificando la pagina de login
+15:57:46.598 DEBUG AUTOMATION - Tomando evidencias para allure
+15:57:46.630 INFO  AUTOMATION - Test exitoso: logoutTest
+15:57:46.638 DEBUG AUTOMATION - Matando al driver
+15:57:47.290 INFO  AUTOMATION - Suite finalizada: Default Suite

@@ -1,0 +1,35 @@
+package saucedemo;
+
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+import pages.BurgerMenu;
+import pages.LoginPage;
+import pages.ShoppingPage;
+import utilities.BaseTest;
+
+public class BurgerMenuTests extends BaseTest {
+    private final LoginPage loginPage = new LoginPage();
+    private final ShoppingPage shoppingPage = new ShoppingPage();
+    private final BurgerMenu burgerMenu = new BurgerMenu();
+
+    @BeforeMethod(alwaysRun = true)
+    @Override
+    public void setUp() {
+        super.setUp();
+        commonFlows.openBurgerMenu();
+    }
+
+    @Test(groups = {regression, smoke})
+    public void logoutTest() {
+        burgerMenu.clicklLogout();
+        loginPage.waitPageToLoad();
+        loginPage.verifyPage();
+    }
+
+    @Test(groups = {regression})
+    public void closeButtonTest() {
+        burgerMenu.clickCloseX();
+        shoppingPage.waitPageToLoad();
+        shoppingPage.verifyPage();
+    }
+}

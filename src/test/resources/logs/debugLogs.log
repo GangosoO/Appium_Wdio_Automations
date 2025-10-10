@@ -1,0 +1,12 @@
+04:09:21.838 INFO  AUTOMATION - Suite iniciada: Default Suite
+04:09:21.843 DEBUG AUTOMATION - Borrando las carpetas de evidencias
+04:09:21.887 DEBUG AUTOMATION - Inicializando el driver local
+04:09:26.806 DEBUG AUTOMATION - Asignando el Driver a driver provider
+04:09:26.825 INFO  AUTOMATION - Esperando que la pagina LoginPage cargue
+04:09:27.787 INFO  AUTOMATION - LoginPage ha cargado satisfactoriamente
+04:09:27.876 INFO  AUTOMATION - Comenzando el test: verifyUITest
+04:09:27.923 INFO  AUTOMATION - Verificando la pagina de login
+04:09:28.009 DEBUG AUTOMATION - Tomando evidencias para allure
+04:09:28.013 INFO  AUTOMATION - Test exitoso: verifyUITest
+04:09:28.014 DEBUG AUTOMATION - Matando al driver
+04:09:28.413 INFO  AUTOMATION - Suite finalizada: Default Suite
