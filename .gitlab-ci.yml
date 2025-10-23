@@ -10,7 +10,6 @@ variables:
 
 image:
   name: maven:3.9.2-eclipse-temurin-11
-  pull_policy: if-not-present
 
 cache:
   key: "$CI_PROJECT_NAME"
@@ -56,7 +55,7 @@ test_appium:
     - appium --log-level error --log $LOG_DIR/appium.log &
 
     # Arrancar emulador
-    - $ANDROID_HOME/emulator/emulator -avd test_emulator -no-window -no-audio &
+    - $ANDROID_HOME/emulator/emulator -avd Mobile_emulator -no-window -no-audio &
     - adb wait-for-device
     - adb shell input keyevent 82
     - sleep 15
