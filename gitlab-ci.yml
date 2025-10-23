@@ -1,0 +1,34 @@
+stages:
+  - test
+
+variables:
+  ANDROID_HOME: "/sdk"
+  PATH: "$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools:$PATH"
+  JAVA_HOME: "/usr/lib/jvm/java-11-openjdk-amd64"
+
+image: maven:3.9.3-openjdk-11
+
+before_script:
+  # Instalar dependencias Android SDK
+  - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1
+  - wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+  - mkdir -p $ANDROID_HOME/cmdline-tools
+  - unzip cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
+  - yes | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses
+  - $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager "platform-tools" "platforms;android-33" "emulator"
+
+  # Instalar Appium
+  - npm install -g appium
+
+test_appium:
+  stage: test
+  script:
+    # Arranca Appium en background
+    - appium &
+
+    # Opcional: levantar un emulador Android
+    - $ANDROID_HOME/emulator/emulator -avd test_emulator -no-window -no-audio &
+    - sleep 30  # esperar a que el emulador arranque
+
+    # Ejecutar tests Maven
+    - mvn clean test
