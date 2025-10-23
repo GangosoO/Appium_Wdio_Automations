@@ -1,0 +1,83 @@
+stages:
+  - test
+
+variables:
+  MAVEN_OPTS: >-
+    -Dhttps.protocols=TLSv1.2
+    -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
+    -Dorg.slf4j.simpleLogger.showDateTime=true
+    -Djava.awt.headless=true
+
+  MAVEN_CLI_OPTS: >-
+    --batch-mode
+    --errors
+    --fail-at-end
+    --show-version
+    --no-transfer-progress
+
+  ANDROID_HOME: "/sdk"
+  PATH: "$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+  JAVA_HOME: "/usr/lib/jvm/java-11-openjdk-amd64"
+  SCREENSHOT_DIR: "target/screenshots"
+  LOG_DIR: "target/logs"
+
+image: maven:3.9.2-eclipse-temurin-11
+
+cache:
+  paths:
+    - .m2/repository
+    - $ANDROID_HOME/
+    - ~/.npm
+
+before_script:
+  # Instalar dependencias del sistema
+  - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1 npm || true
+
+  # Instalar Android SDK si no existe
+  - |
+    if [ ! -d "$ANDROID_HOME/cmdline-tools/cmdline-tools" ]; then
+      wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+      mkdir -p $ANDROID_HOME/cmdline-tools
+      unzip cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
+      yes | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses
+      $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager "platform-tools" "platforms;android-33" "emulator" "system-images;android-33;google_apis;x86_64"
+    fi
+
+  # Crear AVD si no existe
+  - |
+    if [ ! -d "$HOME/.android/avd/test_emulator.avd" ]; then
+      echo "no" | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/avdmanager create avd -n test_emulator -k "system-images;android-33;google_apis;x86_64"
+    fi
+
+  # Instalar Appium
+  - |
+    if ! command -v appium &> /dev/null; then
+      npm install -g appium
+    fi
+
+  # Crear directorios para logs y screenshots
+  - mkdir -p $SCREENSHOT_DIR
+  - mkdir -p $LOG_DIR
+
+# Job para ejecutar tests Appium
+appium:test:
+  stage: test
+  script:
+    # Levantar Appium en segundo plano
+    - appium --log-level error --log $LOG_DIR/appium.log &
+
+    # Levantar emulador Android
+    - $ANDROID_HOME/emulator/emulator -avd test_emulator -no-window -no-audio &
+    - adb wait-for-device
+    - adb shell input keyevent 82
+    - sleep 15
+
+    # Ejecutar tests Maven
+    - mvn $MAVEN_CLI_OPTS clean test
+  artifacts:
+    when: always
+    paths:
+      - target/screenshots/
+      - target/logs/
+      - target/surefire-reports/
+    expire_in: 7 days
