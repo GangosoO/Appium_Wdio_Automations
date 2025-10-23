@@ -5,21 +5,25 @@ variables:
   ANDROID_HOME: "/sdk"
   PATH: "$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
   JAVA_HOME: "/usr/lib/jvm/java-11-openjdk-amd64"
+  SCREENSHOT_DIR: "target/screenshots"
+  LOG_DIR: "target/logs"
 
-image: maven:3.9.3-eclipse-temurin-11
+image:
+  name: maven:3.9.2-eclipse-temurin-11
+  pull_policy: if-not-present
 
-# Guardamos el Android SDK y dependencias de npm para reutilizar en próximos jobs
 cache:
   key: "$CI_PROJECT_NAME"
   paths:
     - $ANDROID_HOME/
     - ~/.npm
+    - ~/.m2/repository
 
 before_script:
-  # Instalar dependencias del sistema solo si no existen
+  # Dependencias del sistema
   - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1 npm || true
 
-  # Instalar Android SDK Command Line Tools solo si no están
+  # Android SDK
   - |
     if [ ! -d "$ANDROID_HOME/cmdline-tools/cmdline-tools" ]; then
       wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
@@ -29,13 +33,13 @@ before_script:
       $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager "platform-tools" "platforms;android-33" "emulator" "system-images;android-33;google_apis;x86_64"
     fi
 
-  # Crear un AVD solo si no existe
+  # Crear AVD si no existe
   - |
     if [ ! -d "$HOME/.android/avd/test_emulator.avd" ]; then
       echo "no" | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/avdmanager create avd -n test_emulator -k "system-images;android-33;google_apis;x86_64"
     fi
 
-  # Instalar Appium solo si no está
+  # Instalar Appium
   - |
     if ! command -v appium &> /dev/null; then
       npm install -g appium
@@ -44,14 +48,26 @@ before_script:
 test_appium:
   stage: test
   script:
-    # Arranca Appium en segundo plano
-    - appium &
+    # Crear directorios para logs y screenshots
+    - mkdir -p $SCREENSHOT_DIR
+    - mkdir -p $LOG_DIR
 
-    # Arranca el emulador Android
+    # Arrancar Appium en segundo plano y redirigir logs
+    - appium --log-level error --log $LOG_DIR/appium.log &
+
+    # Arrancar emulador
     - $ANDROID_HOME/emulator/emulator -avd test_emulator -no-window -no-audio &
     - adb wait-for-device
-    - adb shell input keyevent 82  # desbloquear pantalla si es necesario
-    - sleep 15  # espera a que el emulador esté listo
+    - adb shell input keyevent 82
+    - sleep 15
 
-    # Ejecutar tests Maven
-    - mvn clean test
+    # Ejecutar tests Maven y generar screenshots/logs
+    - mvn clean test -Dsurefire.suiteXmlFiles=testng.xml -Dsurefire.reportFormat=xml
+
+  artifacts:
+    when: always
+    paths:
+      - target/screenshots/
+      - target/logs/
+      - target/surefire-reports/
+    expire_in: 7 days
