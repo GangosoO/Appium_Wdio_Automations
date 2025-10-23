@@ -8,19 +8,22 @@ variables:
   SCREENSHOT_DIR: "target/screenshots"
   LOG_DIR: "target/logs"
 
-image:
-  name: openjdk:11-jdk-slim
+# Usar una imagen que definitivamente funciona con GitLab Runner
+image: ubuntu:20.04
 
 cache:
-  key: "$CI_PROJECT_NAME"
+  key: "$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG"
   paths:
     - $ANDROID_HOME/
     - ~/.npm
     - ~/.m2/repository
 
 before_script:
-  # Instalar Maven y dependencias del sistema
-  - apt-get update && apt-get install -y maven wget unzip lib32stdc++6 lib32z1 npm curl || true
+  # Instalar todas las dependencias necesarias
+  - apt-get update
+  - apt-get install -y openjdk-11-jdk maven wget unzip lib32stdc++6 lib32z1 npm curl
+  - export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+  - export PATH=$JAVA_HOME/bin:$PATH
 
   # Android SDK
   - |
@@ -47,6 +50,10 @@ before_script:
 test_appium:
   stage: test
   script:
+    # Verificar que Java y Maven estén instalados
+    - java -version
+    - mvn -version
+    
     # Crear directorios para logs y screenshots
     - mkdir -p $SCREENSHOT_DIR
     - mkdir -p $LOG_DIR
