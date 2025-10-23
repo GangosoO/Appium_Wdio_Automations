@@ -3,7 +3,7 @@ stages:
 
 variables:
   ANDROID_HOME: "/sdk"
-  PATH: "$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+  PATH: "$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
   JAVA_HOME: "/usr/lib/jvm/java-11-openjdk-amd64"
   SCREENSHOT_DIR: "target/screenshots"
   LOG_DIR: "target/logs"
