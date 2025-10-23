@@ -8,8 +8,10 @@ variables:
   SCREENSHOT_DIR: "target/screenshots"
   LOG_DIR: "target/logs"
 
-# Usar una imagen que definitivamente funciona con GitLab Runner
-image: ubuntu:20.04
+# Usar una imagen base simple sin entrypoints problemáticos
+image:
+  name: ubuntu:20.04
+  entrypoint: [""]
 
 cache:
   key: "$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG"
@@ -18,7 +20,17 @@ cache:
     - ~/.npm
     - ~/.m2/repository
 
+# Configurar el shell por defecto
+default:
+  before_script:
+    - export SHELL=/bin/bash
+    - export DEBIAN_FRONTEND=noninteractive
+
 before_script:
+  # Configurar el entorno
+  - export SHELL=/bin/bash
+  - export DEBIAN_FRONTEND=noninteractive
+  
   # Instalar todas las dependencias necesarias
   - apt-get update
   - apt-get install -y openjdk-11-jdk maven wget unzip lib32stdc++6 lib32z1 npm curl
