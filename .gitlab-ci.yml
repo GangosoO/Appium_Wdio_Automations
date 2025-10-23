@@ -3,32 +3,55 @@ stages:
 
 variables:
   ANDROID_HOME: "/sdk"
-  PATH: "$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools:$PATH"
+  PATH: "$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
   JAVA_HOME: "/usr/lib/jvm/java-11-openjdk-amd64"
 
-image: maven:3.9.3-openjdk-11
+image: maven:3.9.3-eclipse-temurin-11
+
+# Guardamos el Android SDK y dependencias de npm para reutilizar en próximos jobs
+cache:
+  key: "$CI_PROJECT_NAME"
+  paths:
+    - $ANDROID_HOME/
+    - ~/.npm
 
 before_script:
-  # Instalar dependencias Android SDK
-  - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1
-  - wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
-  - mkdir -p $ANDROID_HOME/cmdline-tools
-  - unzip cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
-  - yes | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses
-  - $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager "platform-tools" "platforms;android-33" "emulator"
+  # Instalar dependencias del sistema solo si no existen
+  - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1 npm || true
 
-  # Instalar Appium
-  - npm install -g appium
+  # Instalar Android SDK Command Line Tools solo si no están
+  - |
+    if [ ! -d "$ANDROID_HOME/cmdline-tools/cmdline-tools" ]; then
+      wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+      mkdir -p $ANDROID_HOME/cmdline-tools
+      unzip cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
+      yes | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses
+      $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/sdkmanager "platform-tools" "platforms;android-33" "emulator" "system-images;android-33;google_apis;x86_64"
+    fi
+
+  # Crear un AVD solo si no existe
+  - |
+    if [ ! -d "$HOME/.android/avd/test_emulator.avd" ]; then
+      echo "no" | $ANDROID_HOME/cmdline-tools/cmdline-tools/bin/avdmanager create avd -n test_emulator -k "system-images;android-33;google_apis;x86_64"
+    fi
+
+  # Instalar Appium solo si no está
+  - |
+    if ! command -v appium &> /dev/null; then
+      npm install -g appium
+    fi
 
 test_appium:
   stage: test
   script:
-    # Arranca Appium en background
+    # Arranca Appium en segundo plano
     - appium &
 
-    # Opcional: levantar un emulador Android
+    # Arranca el emulador Android
     - $ANDROID_HOME/emulator/emulator -avd test_emulator -no-window -no-audio &
-    - sleep 30  # esperar a que el emulador arranque
+    - adb wait-for-device
+    - adb shell input keyevent 82  # desbloquear pantalla si es necesario
+    - sleep 15  # espera a que el emulador esté listo
 
     # Ejecutar tests Maven
     - mvn clean test
