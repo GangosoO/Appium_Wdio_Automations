@@ -10,6 +10,7 @@ variables:
 
 image:
   name: maven:3.9.2-eclipse-temurin-11
+  entrypoint: [""]
 
 cache:
   key: "$CI_PROJECT_NAME"
@@ -19,8 +20,9 @@ cache:
     - ~/.m2/repository
 
 before_script:
-  # Dependencias del sistema
-  - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1 npm || true
+  # Configurar shell y dependencias del sistema
+  - export SHELL=/bin/bash
+  - apt-get update && apt-get install -y wget unzip lib32stdc++6 lib32z1 npm curl || true
 
   # Android SDK
   - |
